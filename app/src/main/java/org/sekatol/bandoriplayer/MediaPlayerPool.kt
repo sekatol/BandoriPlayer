@@ -3,6 +3,7 @@ package org.sekatol.bandoriplayer
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.MediaPlayer
+import android.media.PlaybackParams
 
 class MediaPlayerPool(
     private val context: Context,
@@ -26,7 +27,7 @@ class MediaPlayerPool(
         }
     }
 
-    fun play(resId: Int, offsetMs: Long = 0L) {
+    fun play(resId: Int, offsetMs: Long = 0L, repeat: Boolean = false, speed: Float = 1f, pitch: Float = 1f) {
         if (released) return
         val player = idle.removeFirstOrNull() ?: return // 如果没有idle的就不播放了
 
@@ -42,6 +43,9 @@ class MediaPlayerPool(
                 recycle(player)
                 true
             }
+
+            player.isLooping = repeat;
+            player.playbackParams = PlaybackParams().setSpeed(speed).setPitch(pitch)
 
             player.prepare()
             player.seekTo(offsetMs.toInt())
